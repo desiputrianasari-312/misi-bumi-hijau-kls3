@@ -282,6 +282,18 @@ img{-webkit-user-drag:none;user-select:none}
 .rekaptabel{width:100%;border-collapse:collapse;font-size:18px;margin-bottom:10px}
 .rekaptabel th,.rekaptabel td{border:2px solid #e5c76b;padding:5px 10px;text-align:left}.rekaptabel th{background:#e6f5da}
 #infoUnduh:empty{display:none}
+
+.awal{position:relative;z-index:6;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:-4px}
+.judulgbr~.awal~.alun{margin-top:-140px}
+.awal .btn{font-size:30px;padding:16px 46px;border-radius:99px}
+.awal .btn.kecil{font-size:20px;padding:10px 24px}
+.awal{gap:16px;margin-top:2px}
+.judulgbr~.awal~.alun{margin-top:-150px}
+.awal{gap:10px 14px}
+.awal #lanjut{flex:0 0 100%;max-width:max-content;margin:0 auto}
+.awal .btn.kecil{font-size:18px;padding:8px 22px}
+.awal .pisah{flex:0 0 100%;height:0}
+.awal #lanjut{flex:0 0 auto;max-width:none;margin:0}
 #stage{position:fixed}
 </style>
 </head>
@@ -377,18 +389,19 @@ const klik=(id,fn)=>{$("#"+id).onclick=()=>{bunyi("klik");fn()}};
 
 /* ================= HALAMAN 1-4 ================= */
 function halBuka(){
- const pm=pemain();if(!pm){halProfil(false);return}
- const lanj=S.mulai||jmlBintang();
+ const pm=pemain();
+ const lanj=pm&&(S.mulai||jmlBintang());
  layar(`${ASET.judul?`<h1 class="judulgbr">${gb("judul","Misi Bumi Hijau: Pahlawan Penjaga Alam")}</h1>`:`<h1 class="judul">🌍 MISI BUMI HIJAU</h1><p class="sub">Pahlawan Penjaga Alam</p>`}
- <div class="halo">👋 Halo, <b>${esc(pm.nama)}</b> • ${esc(pm.sekolah)}</div>
- <div class="alun" data-cerah>${figur("bimo","semangat")}${figur("lala","senang")}</div>
- <div class="tengah">${lanj?`<button class="btn hijau" id="lanjut">▶ LANJUTKAN (⭐${jmlBintang()}/5)</button>`:`<button class="btn" id="mulai">▶ MULAI PETUALANGAN</button>`}${lanj?'<button class="btn putih kecil" id="ulang">↺ Mulai dari awal</button>':""}<button class="btn putih kecil" id="ganti">👤 Ganti pemain</button>
+ ${pm?`<div class="halo">👋 Halo, <b>${esc(pm.nama)}</b> • ${esc(pm.sekolah)}</div>`:""}
+ <div class="tengah awal">${!pm?'<button class="btn" id="baru">▶ MULAI</button>':lanj?`<button class="btn hijau" id="lanjut">▶ LANJUTKAN (⭐${jmlBintang()}/5)</button><i class="pisah"></i>`:`<button class="btn" id="mulai">▶ MULAI PETUALANGAN</button>`}${pm&&lanj?'<button class="btn putih kecil" id="ulang">↺ Mulai dari awal</button>':""}${pm?'<button class="btn putih kecil" id="ganti">👤 Ganti pemain</button>':""}
 </div>
+ <div class="alun" data-cerah>${figur("bimo","semangat")}${figur("lala","senang")}</div>
  <p class="tengah kaki">IPAS • Kelas 3 SD • Fase B • Pelestarian Alam dan Perubahan Iklim</p>`,false);
+ if($("#baru"))klik("baru",()=>halProfil(true));
  if($("#mulai"))klik("mulai",()=>halCerita(0));
  if($("#lanjut"))klik("lanjut",halPeta);
  if($("#ulang"))klik("ulang",()=>tanya("Mulai dari awal?",`Bintang dan poin milik <b>${esc(pm.nama)}</b> akan dihapus. Data pemain lain tidak berubah.`,"Ya, mulai dari awal",()=>{S=Object.assign(baru(),{suara:S.suara});simpan();halCerita(0)}));
- klik("ganti",()=>halProfil(true));
+ if($("#ganti"))klik("ganti",()=>halProfil(true));
 }
 const CERITA=[
  ["joko","Selamat datang di <b>Lembah Hijau</b>! Di sini ada hutan, sawah, dan sungai yang indah.","senang"],
@@ -803,7 +816,7 @@ function halRefleksi(){
 }
 /* ===== bilah tombol bawah: tertanam, tidak bergeser, tidak menutupi isi ===== */
 const BW=$("#bawah");
-const TAK_PINDAH=".refleksi,.materi,.profil,form,.kasir,.statistik,#info,#daftar";
+const TAK_PINDAH=".awal,.refleksi,.materi,.profil,form,.kasir,.statistik,#info,#daftar";
 function sinkronBawah(){
  BW.querySelectorAll(".btn").forEach(b=>{if(!b._mk||!b._mk.isConnected||!app.contains(b._mk))b.remove()});
  app.querySelectorAll(".btn").forEach(b=>{
